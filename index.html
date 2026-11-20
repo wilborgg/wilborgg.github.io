@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wilbert Giovanni Archie | Cyber Security</title>
-  <meta name="description" content="Portfolio of Wilbert Giovanni Archie — Cyber Security student at BINUS University seeking a SOC / Security Analyst internship. Secure coding and vulnerability analysis projects.">
+  <meta name="description" content="Portfolio of Wilbert Giovanni Archie — Cyber Security student at BINUS University seeking a SOC / Security Analyst internship. Wazuh SOC home lab, secure coding, and vulnerability analysis projects.">
   <style>
     :root {
       --bg: #0f1b2d;
@@ -37,7 +37,8 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 16px 24px; flex-wrap: wrap; gap: 10px;
     }
-    .logo { font-weight: 700; font-size: 1.05rem; }
+    .logo { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+    .logo:hover { text-decoration: none; }
     nav ul { list-style: none; display: flex; gap: 20px; flex-wrap: wrap; }
     nav ul a { color: var(--muted); font-size: 0.95rem; }
     nav ul a:hover { color: var(--text); text-decoration: none; }
@@ -88,11 +89,11 @@
     footer { padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
   </style>
 </head>
-<body>
+<body id="top">
 
   <nav>
     <div class="container">
-      <span class="logo">Wilbert Giovanni Archie</span>
+      <a class="logo" href="#top">Wilbert Giovanni Archie</a>
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
@@ -105,10 +106,10 @@
   <header>
     <div class="container">
       <h1>Wilbert Giovanni Archie</h1>
-      <p class="tagline">Third-year Cyber Security student at BINUS University (GPA 3.84/4.00), seeking a SOC / Security Analyst internship. My hands-on work so far covers secure PHP backend development and static analysis of Android apps.</p>
+      <p class="tagline">Third-year Cyber Security student at BINUS University (GPA 3.84/4.00), seeking a SOC / Security Analyst internship. I built a Wazuh home lab to practice alert triage and secured a PHP web application against SQL injection, XSS, and IDOR.</p>
       <div class="buttons">
         <a class="btn primary" href="#projects">View Work</a>
-        <a class="btn" href="cv.pdf">Download CV</a>
+        <a class="btn" href="CV Wilbert Giovanni Archie.pdf" target="_blank" rel="noopener noreferrer">Download CV</a>
       </div>
     </div>
   </header>
@@ -116,9 +117,8 @@
   <section id="about">
     <div class="container">
       <h2>About</h2>
-      <p>I'm a Cyber Security undergraduate at BINUS University. My project work so far is in application security: I implemented SQL injection, XSS, and IDOR mitigations in a PHP backend, and performed static analysis of an Android app with MobSF as part of a team assessment.</p>
-      <!-- <p>I'm now focusing on defensive security: how endpoint logs reach a SIEM, how alerts are triaged, and how incidents are reported.</p> -->
-      <!-- <p>Currently building a Wazuh SIEM home lab with a Windows Server endpoint and Sysmon to practice log analysis and alert triage.</p> -->
+      <p>I'm a Cyber Security undergraduate at BINUS University. I'm now focusing on defensive security: how endpoint logs reach a SIEM, how alerts are triaged, and how findings are documented.</p>
+      <p>I built a Wazuh home lab with a Windows Server endpoint and Sysmon, simulated two attack scenarios, and wrote a triage note for each. Before that, my project work was in application security: I implemented SQL injection, XSS, and IDOR mitigations in a PHP backend, and performed static analysis of an Android app with MobSF as part of a team assessment.</p>
       <p>I also practice on CTF challenges.</p>
     </div>
   </section>
@@ -126,6 +126,19 @@
   <section id="projects">
     <div class="container">
       <h2>Projects</h2>
+
+      <div class="project">
+        <h3>Wazuh SOC Home Lab</h3>
+        <p class="role">Personal project · Oct 2026 – Present</p>
+        <p>A home SOC lab in VMware Workstation: a Wazuh server and a Windows Server 2025 endpoint running the Wazuh agent and Sysmon (SwiftOnSecurity configuration).</p>
+        <ul>
+          <li>Simulated repeated failed logons; traced the 4625 events to a local Administrator session and mapped the activity to MITRE ATT&amp;CK T1110.</li>
+          <li>Simulated a new local account added to Administrators; matched the group member by SID and found the account still had the "Password Not Required" flag.</li>
+          <li>Wrote a triage note for each scenario, with a timeline, key evidence, verdict, and escalation criteria.</li>
+        </ul>
+        <div class="tags">Wazuh · Sysmon · Windows Event Logs · Alert Triage · MITRE ATT&amp;CK</div>
+        <div class="links"><a href="wazuh-lab.html">Read the triage notes →</a></div>
+      </div>
 
       <div class="project">
         <h3>Secure File Storage Web App</h3>
@@ -138,12 +151,12 @@
           <li>Secured file uploads with an extension allowlist, a 5 MB size limit, and random 128-bit filenames.</li>
         </ul>
         <div class="tags">PHP · MySQL · PDO · Secure Coding</div>
-        <div class="links"><a href="https://github.com/wilborgg/secure-file-storage-php">Source code on GitHub →</a></div>
+        <div class="links"><a href="https://github.com/wilborgg/secure-file-storage-php" target="_blank" rel="noopener noreferrer">Source code on GitHub →</a></div>
       </div>
 
       <div class="project">
         <h3>Mobile Application Security Assessment</h3>
-        <p class="role">Team project (4 members) · 2025</p>
+        <p class="role">Team project (4 members) · 2026</p>
         <p>My part: static analysis of the app and co-authoring the vulnerability report.</p>
         <ul>
           <li>Performed static analysis (SAST) of an Android APK using MobSF.</li>
@@ -155,7 +168,7 @@
 
       <div class="project">
         <h3>Klinik Sehat — Normalized Database Design</h3>
-        <p class="role">Course project · Database Technology</p>
+        <p class="role">Team course project · Database Technology</p>
         <p>Designed a clinic database normalized to 3NF, with a full MySQL schema, ERD, and documentation.</p>
         <div class="tags">MySQL · 3NF · ERD · Data Modeling</div>
       </div>
@@ -170,6 +183,9 @@
         <div class="group">
           <h3>Security</h3>
           <div class="chips">
+            <span>SIEM (Wazuh)</span>
+            <span>Sysmon</span>
+            <span>Alert Triage</span>
             <span>OWASP Top 10</span>
             <span>SAST</span>
             <span>Burp Suite</span>
@@ -188,10 +204,13 @@
           </div>
         </div>
         <div class="group">
-          <h3>Tools</h3>
+          <h3>Tools &amp; Platforms</h3>
           <div class="chips">
             <span>Kali Linux</span>
+            <span>Windows Server</span>
+            <span>VMware Workstation</span>
             <span>Git</span>
+            <span>Docker</span>
           </div>
         </div>
       </div>
@@ -213,8 +232,8 @@
       <p>Open to SOC / Security Analyst internship opportunities.</p>
       <ul class="list" style="margin-top:12px;">
         <li>Email — <a href="mailto:wilbertarchiee@gmail.com">wilbertarchiee@gmail.com</a></li>
-        <li>GitHub — <a href="https://github.com/wilborgg">github.com/wilborgg</a></li>
-        <li>LinkedIn — <a href="https://linkedin.com/in/wilbertarchie">linkedin.com/in/wilbertarchie</a></li>
+        <li>GitHub — <a href="https://github.com/wilborgg" target="_blank" rel="noopener noreferrer">github.com/wilborgg</a></li>
+        <li>LinkedIn — <a href="https://linkedin.com/in/wilbertarchie" target="_blank" rel="noopener noreferrer">linkedin.com/in/wilbertarchie</a></li>
       </ul>
     </div>
   </section>
