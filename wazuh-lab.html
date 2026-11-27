@@ -1,392 +1,469 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wazuh SOC Home Lab | Wilbert Giovanni Archie</title>
   <meta name="description" content="Wazuh SOC home lab by Wilbert Giovanni Archie: a Windows Server 2025 endpoint with Sysmon and the Wazuh agent, two simulated attack scenarios, and the triage notes for each.">
-  <style>
-    :root {
-      --bg: #0f1b2d;
-      --surface: #16263d;
-      --border: #2a3b54;
-      --text: #e8eef6;
-      --muted: #94a3b8;
-      --accent: #4d8dff;
-      --ok: #4ade80;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.65;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { max-width: 820px; margin: 0 auto; padding: 0 24px; }
-
-    nav {
-      position: sticky; top: 0;
-      background: rgba(15, 27, 45, 0.92);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-    }
-    nav .container {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 24px; flex-wrap: wrap; gap: 10px;
-    }
-    .logo { font-weight: 700; font-size: 1.05rem; color: var(--text); }
-    .logo:hover { text-decoration: none; }
-    nav ul { list-style: none; display: flex; gap: 20px; flex-wrap: wrap; }
-    nav ul a { color: var(--muted); font-size: 0.95rem; }
-    nav ul a:hover { color: var(--text); text-decoration: none; }
-
-    header { padding: 56px 0 40px; }
-    .back { font-size: 0.9rem; display: inline-block; margin-bottom: 18px; }
-    h1 { font-size: clamp(1.9rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; letter-spacing: -0.02em; }
-    .meta { color: var(--accent); font-size: 0.88rem; font-weight: 600; margin-bottom: 14px; }
-    .tagline { color: var(--muted); font-size: 1.08rem; max-width: 660px; }
-
-    section { padding: 44px 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 1.45rem; margin-bottom: 16px; letter-spacing: -0.01em; }
-    h3 { font-size: 1.08rem; margin: 28px 0 10px; }
-    p { margin-bottom: 12px; }
-    ul, ol { padding-left: 22px; margin-bottom: 12px; }
-    li { margin-bottom: 6px; }
-    strong { font-weight: 600; }
-
-    code {
-      font-family: Consolas, "Cascadia Mono", Menlo, monospace;
-      font-size: 0.86em;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 5px;
-      overflow-wrap: anywhere;
-    }
-
-    .table-wrap { overflow-x: auto; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { background: var(--surface); color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    tr:last-child td { border-bottom: none; }
-    td code { white-space: nowrap; }
-
-    .flow {
-      display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
-      margin: 8px 0 20px;
-    }
-    .node {
-      flex: 1 1 150px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px;
-    }
-    .node .name { font-weight: 700; font-size: 0.95rem; }
-    .node .detail { color: var(--muted); font-size: 0.84rem; line-height: 1.5; margin-top: 4px; }
-    .arrow { align-self: center; color: var(--muted); font-size: 1.2rem; }
-
-    .callout {
-      background: var(--surface); border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-size: 0.95rem;
-    }
-    .callout p:last-child { margin-bottom: 0; }
-
-    .verdict { color: var(--ok); font-weight: 600; }
-
-    figure { margin: 18px 0 22px; }
-    figure img { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; }
-    figure a { display: block; }
-    figcaption { color: var(--muted); font-size: 0.84rem; margin-top: 8px; }
-
-    footer { padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
-
-    @media (max-width: 560px) {
-      .arrow { display: none; }
-      .node { flex-basis: 100%; }
-    }
-  </style>
+  <meta name="theme-color" content="#0c1410">
+  <link rel="canonical" href="https://webe.my.id/wazuh-lab.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://webe.my.id/wazuh-lab.html">
+  <meta property="og:title" content="Wazuh SOC Home Lab | Wilbert Giovanni Archie">
+  <meta property="og:description" content="A Windows Server 2025 endpoint with Sysmon and the Wazuh agent, two simulated attack scenarios, and the triage notes for each.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Martian+Mono:wght@300;400&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/wazuh-lab.js" defer></script>
 </head>
 <body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav>
-    <div class="container">
-      <a class="logo" href="#top">Wilbert Giovanni Archie</a>
-      <ul>
-        <li><a href="#setup">Setup</a></li>
-        <li><a href="#scenario-1">Scenario 1</a></li>
-        <li><a href="#scenario-2">Scenario 2</a></li>
-        <li><a href="#next">Next</a></li>
+  <header class="site-header">
+    <nav class="nav" aria-label="Case study">
+      <div class="brand-group">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">W_</span>
+          <span class="brand-name">Wilbert Giovanni Archie</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb">wazuh-soc-home-lab</span>
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#setup" data-cmd="cat setup.md">Setup</a></li>
+        <li><a href="#scenario-1" data-cmd="scenario-1.md">Scenario 1</a></li>
+        <li><a href="#scenario-2" data-cmd="scenario-2.md">Scenario 2</a></li>
+        <li><a href="#next" data-cmd="cat todo.md">Next steps</a></li>
       </ul>
-    </div>
-  </nav>
-
-  <header>
-    <div class="container">
-      <a class="back" href="index.html#projects">← Back to portfolio</a>
-      <h1>Wazuh SOC Home Lab</h1>
-      <p class="meta">Personal project · Oct 2026 – Present</p>
-      <p class="tagline">A home lab for practicing alert triage: a Windows Server 2025 endpoint sends Security and Sysmon logs to a Wazuh server. I simulated two attack scenarios, investigated the alerts they produced, and wrote a triage note for each.</p>
-    </div>
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm back-btn" href="index.html" aria-label="Back to portfolio">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          <span class="back-label">Portfolio</span>
+        </a>
+        <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+          <svg class="icon icon-open" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <section id="setup">
-    <div class="container">
-      <h2>Lab setup</h2>
-      <p>Both machines run as virtual machines in VMware Workstation on my laptop, on a private host network.</p>
-
-      <div class="flow" aria-label="Log flow from the endpoint to the analyst">
-        <div class="node">
-          <div class="name">WIN-LAB01</div>
-          <div class="detail">Windows Server 2025 · 192.168.197.130<br>Windows Security log + Sysmon (SwiftOnSecurity config)</div>
-        </div>
-        <div class="arrow">→</div>
-        <div class="node">
-          <div class="name">Wazuh agent 001</div>
-          <div class="detail">Installed on WIN-LAB01, forwards events to the server</div>
-        </div>
-        <div class="arrow">→</div>
-        <div class="node">
-          <div class="name">wazuh-server</div>
-          <div class="detail">192.168.197.129<br>Applies detection rules, raises alerts, hosts the dashboard</div>
-        </div>
-        <div class="arrow">→</div>
-        <div class="node">
-          <div class="name">Triage</div>
-          <div class="detail">Alerts reviewed in Threat Hunting, cross-checked on the endpoint with PowerShell</div>
+  <main id="main">
+    <section class="hero" aria-label="Overview">
+      <div class="container">
+        <div class="cs-hero">
+          <div class="cs-hero-body grid-bg">
+            <p class="prompt prompt--lg"><span class="dollar">$</span> cat projects/wazuh-soc-home-lab/README.md</p>
+            <h1 class="cs-title">Wazuh SOC Home Lab</h1>
+            <div class="chip-row">
+              <span class="chip">Personal project</span>
+              <span class="chip">Oct 2026 – Present</span>
+              <span class="chip">Tests run 19 Nov 2026 · times in WIB (UTC+7)</span>
+            </div>
+            <p class="cs-lede">A home lab for practicing alert triage: a Windows Server 2025 endpoint sends Security and Sysmon logs to a Wazuh server. I simulated two attack scenarios, investigated the alerts they produced, and wrote a triage note for each.</p>
+          </div>
+          <dl class="cs-facts">
+            <div><dt class="label">Endpoint</dt><dd>WIN-LAB01 · Windows Server 2025</dd></div>
+            <div><dt class="label">SIEM</dt><dd>Wazuh server · wazuh-server</dd></div>
+            <div><dt class="label">Telemetry</dt><dd>Security log + Sysmon (SwiftOnSecurity)</dd></div>
+            <div><dt class="label">Verdicts</dt><dd>2 × benign true positive</dd></div>
+          </dl>
         </div>
       </div>
+    </section>
 
-      <h3>Scenarios at a glance</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Scenario</th><th>Simulated activity</th><th>Wazuh alerts</th><th>Verdict</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><a href="#scenario-1">1</a></td>
-              <td>10 failed logons against a non-existent account</td>
-              <td>60122 (level 5), 60204 (level 10)</td>
-              <td class="verdict">Benign true positive</td>
-            </tr>
-            <tr>
-              <td><a href="#scenario-2">2</a></td>
-              <td>New local account added to Administrators</td>
-              <td>60109 (level 8), 60154 (level 12), 60111 (level 8)</td>
-              <td class="verdict">Benign true positive</td>
-            </tr>
-          </tbody>
-        </table>
+    <section class="section section--tight" id="setup">
+      <div class="container">
+        <div class="section-head">
+          <p class="prompt"><span class="dollar">$</span> cat setup.md</p>
+          <h2 class="section-title">Lab setup</h2>
+          <p class="section-intro">Both machines run as virtual machines in VMware Workstation on my laptop, on a private host network.</p>
+        </div>
+
+        <div class="flow-panel grid-bg grid-bg--md">
+          <p class="label">How the logs flow</p>
+          <div class="flow" role="list" aria-label="Log flow from the endpoint to the analyst">
+            <div class="flow-node" role="listitem">
+              <div class="flow-node-top">
+                <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
+                <span class="flow-ip">192.168.197.130</span>
+              </div>
+              <span class="flow-name">WIN-LAB01</span>
+              <span class="flow-detail">Windows Server 2025. Windows Security log + Sysmon (SwiftOnSecurity config).</span>
+            </div>
+            <div class="flow-link" aria-hidden="true"><span class="flow-link-label">events</span><span class="flow-line"></span></div>
+            <div class="flow-node" role="listitem">
+              <div class="flow-node-top">
+                <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></span>
+                <span class="flow-ip">on WIN-LAB01</span>
+              </div>
+              <span class="flow-name">Wazuh agent 001</span>
+              <span class="flow-detail">Installed on WIN-LAB01, forwards events to the server.</span>
+            </div>
+            <div class="flow-link" aria-hidden="true"><span class="flow-link-label">forward</span><span class="flow-line" style="--delay: 0.6s"></span></div>
+            <div class="flow-node" role="listitem">
+              <div class="flow-node-top">
+                <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></span>
+                <span class="flow-ip">192.168.197.129</span>
+              </div>
+              <span class="flow-name">wazuh-server</span>
+              <span class="flow-detail">Applies detection rules, raises alerts, hosts the dashboard.</span>
+            </div>
+            <div class="flow-link" aria-hidden="true"><span class="flow-link-label">alerts</span><span class="flow-line" style="--delay: 1.2s"></span></div>
+            <div class="flow-node flow-node--end" role="listitem">
+              <div class="flow-node-top">
+                <span class="tile tile--solid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="flow-ip">analyst</span>
+              </div>
+              <span class="flow-name">Triage</span>
+              <span class="flow-detail">Alerts reviewed in Threat Hunting, cross-checked on the endpoint with PowerShell.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="h3 h3--lg">Scenarios at a glance</h3>
+          <div class="glance-grid">
+            <a class="glance-card" href="#scenario-1">
+              <span class="glance-top"><span class="hint">Scenario 1</span><span class="chip chip--ok"><span class="dot" aria-hidden="true"></span>Benign true positive</span></span>
+              <span class="glance-title">Repeated failed logons</span>
+              <span class="muted">10 failed logons against a non-existent account.</span>
+              <span class="sev-row"><span class="sev sev--5">60122 · lvl 5</span><span class="sev sev--10">60204 · lvl 10</span></span>
+              <span class="glance-cta">Jump to the triage note <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+            </a>
+            <a class="glance-card" href="#scenario-2">
+              <span class="glance-top"><span class="hint">Scenario 2</span><span class="chip chip--ok"><span class="dot" aria-hidden="true"></span>Benign true positive</span></span>
+              <span class="glance-title">New local account added to Administrators</span>
+              <span class="muted">From creation to local admin in about 11 seconds.</span>
+              <span class="sev-row"><span class="sev sev--8">60109 · lvl 8</span><span class="sev sev--12">60154 · lvl 12</span><span class="sev sev--8">60111 · lvl 8</span></span>
+              <span class="glance-cta">Jump to the triage note <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+            </a>
+          </div>
+          <p class="muted">Both scenarios were authorized tests I ran myself on 19 November 2026. All times on this page are WIB (UTC+7).</p>
+        </div>
       </div>
-      <p>Both scenarios were authorized tests I ran myself on 19 November 2026. All times on this page are WIB (UTC+7).</p>
-    </div>
-  </section>
+    </section>
 
-  <section id="scenario-1">
+    <section class="section section--tight" id="scenario-1">
+      <div class="container">
+        <div class="section-head">
+          <p class="prompt"><span class="dollar">$</span> cat triage/scenario-1.md</p>
+          <h2 class="section-title section-title--md">Scenario 1: Repeated failed logons</h2>
+        </div>
+
+        <dl class="summary">
+          <div><dt class="label">Host</dt><dd>WIN-LAB01 (Wazuh agent 001)</dd></div>
+          <div class="summary-wide">
+            <dt class="label">Alerts</dt>
+            <dd class="alert-line"><span class="sev sev--10">60204 · lvl 10</span>Multiple Windows Logon Failures</dd>
+            <dd class="alert-line"><span class="sev sev--5">60122 · lvl 5</span>Logon Failure - Unknown user or bad password</dd>
+          </div>
+          <div><dt class="label">Source event</dt><dd>Windows Security Event ID 4625</dd></div>
+          <div><dt class="label">Verdict</dt><dd class="verdict">Benign true positive: authorized lab simulation</dd></div>
+        </dl>
+
+        <div class="split">
+          <div class="panel attempts" data-attempts>
+            <div class="block-head"><h3 class="h3">Timeline</h3><span class="hint">10 attempts, about 2 s apart</span></div>
+            <div class="attempts-scroll">
+              <div class="attempts-grid">
+                <span class="attempts-threshold">frequency threshold = 8 failures</span>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 1, rule 60122, level 5" data-n="1" data-rec="1026" data-rule="60122" data-lvl="5" data-time="22:38:12" data-text="First failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">1</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 2, rule 60122, level 5" data-n="2" data-rec="1027" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">2</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 3, rule 60122, level 5" data-n="3" data-rec="1028" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">3</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 4, rule 60122, level 5" data-n="4" data-rec="1029" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">4</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 5, rule 60122, level 5" data-n="5" data-rec="1030" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">5</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 6, rule 60122, level 5" data-n="6" data-rec="1031" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">6</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 7, rule 60122, level 5" data-n="7" data-rec="1032" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. Rule 60122 fired (Logon Failure - Unknown user or bad password).">7</button>
+                <button class="attempt attempt--10" type="button" aria-pressed="true" aria-label="Attempt 8, rule 60204, level 10" data-n="8" data-rec="1033" data-rule="60204" data-lvl="10" data-time="22:38:26" data-text="8th failed logon: rule 60204 (Multiple Windows Logon Failures) fires at the frequency threshold of 8, in place of 60122. Wazuh indexed the alert at 22:38:27, about 1 s later.">8</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 9, rule 60122, level 5" data-n="9" data-rec="1034" data-rule="60122" data-lvl="5" data-text="Failed logon for labtest. After the escalation, individual failures fire rule 60122 again.">9</button>
+                <button class="attempt attempt--5" type="button" aria-pressed="false" aria-label="Attempt 10, rule 60122, level 5" data-n="10" data-rec="1035" data-rule="60122" data-lvl="5" data-time="22:38:30" data-text="Last failed logon. 10 attempts in total, all from session 0x3F339.">10</button>
+                <span class="attempts-axis attempts-axis--start">22:38:12</span>
+                <span class="attempts-axis attempts-axis--mid">22:38:26</span>
+                <span class="attempts-axis attempts-axis--end">22:38:30</span>
+              </div>
+            </div>
+            <div class="attempt-detail" aria-live="polite">
+              <div class="attempt-detail-head">
+                <span data-attempt-title>Attempt 8 of 10 · record 1033</span>
+                <span class="muted" data-attempt-time>22:38:26</span>
+                <span class="sev sev--10" data-attempt-rule>60204 · lvl 10</span>
+              </div>
+              <p data-attempt-text>8th failed logon: rule 60204 (Multiple Windows Logon Failures) fires at the frequency threshold of 8, in place of 60122. Wazuh indexed the alert at 22:38:27, about 1 s later.</p>
+            </div>
+            <p class="attempts-note">10 attempts in total, about 2 seconds apart. Individual failures fired rule 60122; the 8th was escalated to 60204 instead.</p>
+          </div>
+
+          <figure class="shot">
+            <a class="shot-link" href="assets/wazuh-lab/s1-alerts.png" target="_blank" rel="noopener" data-lightbox data-caption="Scenario 1 · Wazuh alert list, 10 hits">
+              <img src="assets/wazuh-lab/s1-alerts.png" width="1600" height="803" loading="lazy" alt="Wazuh Threat Hunting view filtered on rule.id 60122 or 60204, showing 10 hits from WIN-LAB01: nine 60122 alerts and one 60204 alert">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption>Wazuh alert list filtered on <code>rule.id:60122 or rule.id:60204</code>: 10 hits, with 60204 (level 10) in place of the 8th 60122.</figcaption>
+          </figure>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><h3 class="h3">Key evidence</h3><span class="hint" data-js-only>Pick a field to read what it means</span></div>
+          <div class="evidence" data-evidence>
+            <div class="evidence-list">
+              <div class="evidence-head"><span><span class="accent">Event 4625</span> · An account failed to log on</span><span>WIN-LAB01 · 10 events</span></div>
+              <ul class="evidence-rows">
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">targetUserName</span><span class="ev-v">labtest</span><span class="ev-m">Account targeted.</span><span class="ev-n">A successful logon (4624) for this account after the failures would be a reason to escalate.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="true"><span class="ev-k">subStatus</span><span class="ev-v">0xC0000064</span><span class="ev-m">Username does not exist.</span><span class="ev-n">Failures against an existing account would show 0xC000006A (wrong password) instead, which is a reason to escalate.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">targetUserSid</span><span class="ev-v">S-1-0-0</span><span class="ev-m">NULL SID, consistent with a non-existent account.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">logonType</span><span class="ev-v">2</span><span class="ev-m">Interactive logon.</span><span class="ev-n">Logon type 3 or 10 with an external ipAddress would mean a remote source.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">logonProcessName</span><span class="ev-v">seclogo</span><span class="ev-m">Secondary Logon service (RunAs / Start-Process -Credential).</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">ipAddress</span><span class="ev-v">::1</span><span class="ev-m">Local origin, not network.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">subjectUserName</span><span class="ev-v">Administrator (RID 500)</span><span class="ev-m">Account that requested the logons.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">subjectLogonId</span><span class="ev-v">0x3F339</span><span class="ev-m">Same session for all 10 attempts.</span><span class="ev-n">Next pivot: Sysmon Event ID 1 filtered by LogonId 0x3F339 to identify the process that generated the attempts.</span></button></li>
+              </ul>
+            </div>
+            <div class="evidence-detail" aria-live="polite">
+              <p class="ev-d-key" data-ev-key>subStatus</p>
+              <p class="ev-d-value" data-ev-value>0xC0000064</p>
+              <p class="ev-d-meaning" data-ev-meaning>Username does not exist.</p>
+              <p class="ev-d-note" data-ev-note>Failures against an existing account would show 0xC000006A (wrong password) instead, which is a reason to escalate.</p>
+              <p class="ev-d-pos" data-ev-pos>Field 2 of 8</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="split split--480">
+          <div class="analysis-text">
+            <h3 class="h3">Analysis</h3>
+            <p>Between 22:38:12 and 22:38:30, 10 failed logon attempts were made against the account <code>labtest</code> on WIN-LAB01. The account does not exist on the host (<code>subStatus 0xC0000064</code>). The attempts were made locally (<code>logonType 2</code>, <code>ipAddress ::1</code>) from the Administrator session <code>0x3F339</code>. The alerts match activity that actually occurred, and the time and method match the test script I ran, so the verdict is benign true positive.</p>
+          </div>
+          <figure class="shot">
+            <a class="shot-link" href="assets/wazuh-lab/s1-endpoint.png" target="_blank" rel="noopener" data-lightbox data-caption="Scenario 1 · test script and endpoint cross-check">
+              <img src="assets/wazuh-lab/s1-endpoint.png" width="1600" height="910" loading="lazy" alt="PowerShell on WIN-LAB01 running a loop of 10 Start-Process attempts with labtest credentials, followed by Get-WinEvent counting 10 Event ID 4625 entries">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption>The test script on WIN-LAB01, and the cross-check on the endpoint: <code>Get-WinEvent</code> counts 10 Event ID 4625 entries, matching the 10 alerts in Wazuh.</figcaption>
+          </figure>
+        </div>
+
+        <div class="split split--480">
+          <div class="panel mitre">
+            <h3 class="h3">MITRE ATT&amp;CK</h3>
+            <div class="mitre-item">
+              <div class="mitre-top"><span class="sev sev--10">60204 · lvl 10</span><span class="mitre-status mitre-status--kept">matches Wazuh's mapping</span></div>
+              <p class="mitre-tech"><strong>T1110 Brute Force</strong> <span>· Credential Access</span></p>
+            </div>
+            <div class="mitre-item">
+              <div class="mitre-top"><span class="sev sev--5">60122 · lvl 5</span><span class="mitre-status">reclassified</span></div>
+              <p class="mitre-was">Wazuh built-in: <s>T1531 Account Access Removal · Impact</s></p>
+              <p class="mitre-tech"><strong>T1110 Brute Force</strong> <span>· Credential Access</span></p>
+              <p class="mitre-why">A failed logon does not remove anyone's access, so T1531 does not fit this event.</p>
+            </div>
+          </div>
+          <div class="panel escalate">
+            <h3 class="h3">In a real incident, escalate if</h3>
+            <ul class="escalate-list">
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Session <code>0x3F339</code> cannot be attributed to an authorized user or task.</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>The source is remote (logon type 3 or 10 with an external <code>ipAddress</code>).</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Failures target existing accounts (<code>subStatus 0xC000006A</code>, wrong password).</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>A successful logon (4624) for the targeted account follows the failures.</span></li>
+            </ul>
+            <div class="escalate-foot">
+              <p><strong>Next pivots:</strong> Sysmon Event ID 1 filtered by <code>LogonId 0x3F339</code> to identify the process that generated the attempts; 4624 and 4740 (lockout) for the targeted account.</p>
+              <p><strong>Response:</strong> none required (authorized test). No accounts were created, so no cleanup was needed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="scenario-2">
+      <div class="container">
+        <div class="section-head">
+          <p class="prompt"><span class="dollar">$</span> cat triage/scenario-2.md</p>
+          <h2 class="section-title section-title--md">Scenario 2: New local account added to Administrators</h2>
+        </div>
+
+        <dl class="summary">
+          <div><dt class="label">Host</dt><dd>WIN-LAB01 (Wazuh agent 001)</dd></div>
+          <div class="summary-wide">
+            <dt class="label">Alerts</dt>
+            <dd class="alert-line"><span class="sev sev--12">60154 · lvl 12</span>Administrators Group Changed</dd>
+            <dd class="alert-line"><span class="sev sev--8">60109 · lvl 8</span>User account enabled or created (fired for 4720 and 4722)</dd>
+            <dd class="alert-line"><span class="sev sev--8">60111 · lvl 8</span>User account disabled or deleted (cleanup)</dd>
+          </div>
+          <div><dt class="label">Source events</dt><dd>Windows Security Event IDs 4720, 4722, 4732, 4726</dd></div>
+          <div><dt class="label">Verdict</dt><dd class="verdict">Benign true positive: authorized lab simulation</dd></div>
+        </dl>
+
+        <div class="panel tl">
+          <div class="tl-top"><h3 class="h3">Timeline</h3><span class="hint">7 events · two creation attempts and a cleanup</span></div>
+          <div class="tl-head label" aria-hidden="true"><span>Time</span><span>Event ID</span><span>Record</span><span>Event</span><span>Wazuh rule</span></div>
+          <ol aria-label="Scenario 2 events in order">
+            <li class="tl-row tl-row--muted"><span class="tl-time">22:47:43</span><span class="tl-id">4720</span><span class="tl-rec">1045</span><span class="tl-event"><span>First attempt: <code>svc-backup</code> created with SID <code>…-1000</code></span><span class="tl-tag">rolled back</span></span><span class="tl-rule"><span class="sev sev--8">60109 · lvl 8</span></span></li>
+            <li class="tl-row tl-row--muted"><span class="tl-time">22:47:43</span><span class="tl-id">4722</span><span class="tl-rec">1046</span><span class="tl-event"><span><code>…-1000</code> enabled</span><span class="tl-tag">rolled back</span></span><span class="tl-rule"><span class="sev sev--8">60109 · lvl 8</span></span></li>
+            <li class="tl-row tl-row--muted"><span class="tl-time">22:47:43</span><span class="tl-id">4726</span><span class="tl-rec">1049</span><span class="tl-event"><span><code>…-1000</code> deleted in the same second: automatic rollback after the password was rejected for complexity</span><span class="tl-tag">rolled back</span></span><span class="tl-rule"><a class="link-accent" href="#open-item">see open item</a></span></li>
+            <li class="tl-row"><span class="tl-time">22:48:17.692</span><span class="tl-id">4720</span><span class="tl-rec">1051</span><span class="tl-event"><span>Second attempt: <code>svc-backup</code> created with SID <code>…-1001</code></span></span><span class="tl-rule"><span class="sev sev--8">60109 · lvl 8</span></span></li>
+            <li class="tl-row"><span class="tl-time">22:48:17.693</span><span class="tl-id">4722</span><span class="tl-rec">1052</span><span class="tl-event"><span><code>…-1001</code> enabled</span></span><span class="tl-rule"><span class="sev sev--8">60109 · lvl 8</span></span></li>
+            <li class="tl-row tl-row--hot"><span class="tl-time">22:48:29.003</span><span class="tl-id">4732</span><span class="tl-rec">1057</span><span class="tl-event"><span><code>…-1001</code> added to <strong>Administrators</strong> (<code>S-1-5-32-544</code>)</span></span><span class="tl-rule"><span class="sev sev--12">60154 · lvl 12</span></span></li>
+            <li class="tl-row"><span class="tl-time">23:15:59.907</span><span class="tl-id">4726</span><span class="tl-rec">1083</span><span class="tl-event"><span><code>svc-backup</code> (<code>…-1001</code>) deleted</span><span class="tl-tag">cleanup</span></span><span class="tl-rule"><span class="sev sev--8">60111 · lvl 8</span></span></li>
+          </ol>
+        </div>
+
+        <div class="split split--440">
+          <figure class="shot">
+            <a class="shot-link" href="assets/wazuh-lab/s2-alerts.png" target="_blank" rel="noopener" data-lightbox data-caption="Scenario 2 · Wazuh alert list, 5 hits">
+              <img src="assets/wazuh-lab/s2-alerts.png" width="1600" height="702" loading="lazy" alt="Wazuh Threat Hunting view filtered on rule.id 60109 or 60154, showing one 60154 Administrators Group Changed alert at level 12 and four 60109 alerts at level 8">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption>Wazuh alert list filtered on <code>rule.id:60109 or rule.id:60154</code>: four 60109 alerts (two per creation attempt) and the level 12 alert 60154.</figcaption>
+          </figure>
+          <div class="duration grid-bg grid-bg--sm">
+            <p class="label">Creation to local admin</p>
+            <p class="duration-value">11.3 s</p>
+            <div>
+              <div class="duration-bar" aria-hidden="true"></div>
+              <p class="duration-ends"><span><span class="muted">4720 created</span><br>22:48:17.692</span><span><span class="muted">4732 added to Administrators</span><br>22:48:29.003</span></p>
+            </div>
+            <p>The account went from creation to local admin in about 11 seconds. Granting admin rights to a new account within seconds is a common persistence pattern.</p>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><h3 class="h3">Key evidence</h3><span class="hint" data-js-only>Pick a field to read what it means</span></div>
+          <div class="evidence evidence--wide" data-evidence>
+            <div class="evidence-list">
+              <div class="evidence-head"><span class="accent">Events 4720 · 4722 · 4732 · 4726</span><span>WIN-LAB01 + endpoint check</span></div>
+              <ul class="evidence-rows">
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">targetUserName (4720)</span><span class="ev-v">svc-backup</span><span class="ev-m">New account.</span><span class="ev-n">The svc- prefix resembles a service account, which attackers use to blend in.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">targetSid (4720, 4722, 4726)</span><span class="ev-v">S-1-5-21-…-1001</span><span class="ev-m">SID of the account under investigation.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">targetSid (4732)</span><span class="ev-v">S-1-5-32-544</span><span class="ev-m">Built-in Administrators group.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="true"><span class="ev-k">memberSid (4732)</span><span class="ev-v">S-1-5-21-…-1001</span><span class="ev-m">Same SID as the new account.</span><span class="ev-n">Event 4732 shows the member name as “-”, which is normal for local accounts. The SID is what links the new admin to svc-backup.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">subjectUserName</span><span class="ev-v">Administrator (RID 500)</span><span class="ev-m">Account that performed every action.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">subjectLogonId</span><span class="ev-v">0x3F339</span><span class="ev-m">Same session for 4720, 4722, 4732, 4726, and Scenario 1.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">newUacValue (4720)</span><span class="ev-v">0x15</span><span class="ev-m">Disabled + Password Not Required + Normal Account at creation.</span><span class="ev-n">A control test showed the flag comes from the creation method: an account created with net user &lt;name&gt; &lt;password&gt; /add reported PasswordRequired = True.</span></button></li>
+                <li><button class="ev-row" type="button" aria-pressed="false"><span class="ev-k">PasswordRequired (endpoint)</span><span class="ev-v">False</span><span class="ev-m">The flag was still set after the account was enabled.</span><span class="ev-n">Find such accounts with Get-LocalUser | Where-Object { -not $_.PasswordRequired } and fix them with net user &lt;name&gt; /passwordreq:yes.</span></button></li>
+              </ul>
+            </div>
+            <div class="evidence-detail" aria-live="polite">
+              <p class="ev-d-key" data-ev-key>memberSid (4732)</p>
+              <p class="ev-d-value" data-ev-value>S-1-5-21-…-1001</p>
+              <p class="ev-d-meaning" data-ev-meaning>Same SID as the new account.</p>
+              <p class="ev-d-note" data-ev-note>Event 4732 shows the member name as “-”, which is normal for local accounts. The SID is what links the new admin to svc-backup.</p>
+              <p class="ev-d-pos" data-ev-pos>Field 4 of 8</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="h3">Endpoint cross-check</h3>
+          <figure class="shot">
+            <a class="shot-link" href="assets/wazuh-lab/s2-localuser.png" target="_blank" rel="noopener" data-lightbox data-caption="Scenario 2 · Get-LocalUser on the endpoint">
+              <img src="assets/wazuh-lab/s2-localuser.png" width="1600" height="134" loading="lazy" alt="PowerShell output of Get-LocalUser for svc-backup showing Enabled True and PasswordRequired False">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption><code>Get-LocalUser</code> on the endpoint: <code>svc-backup</code> is enabled with <code>PasswordRequired = False</code>.</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="assets/wazuh-lab/s2-endpoint.png" target="_blank" rel="noopener" data-lightbox data-caption="Scenario 2 · Get-WinEvent on the endpoint">
+              <img src="assets/wazuh-lab/s2-endpoint.png" width="1600" height="229" loading="lazy" alt="PowerShell Get-WinEvent output listing Event IDs 4720, 4722 and 4726 for svc-backup with record IDs 1045, 1046, 1049, 1051 and 1052 and SIDs ending in 1000 and 1001">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption>Cross-check on the endpoint: events 4720, 4722, and 4726 for SID <code>…-1000</code> within one second (the rolled-back first attempt), then 4720 and 4722 for <code>…-1001</code>.</figcaption>
+          </figure>
+        </div>
+
+        <div class="block">
+          <h3 class="h3">Analysis</h3>
+          <ol class="findings">
+            <li><span class="findings-num">01</span><strong>The member was identified by SID, not name.</strong><p>Event 4732 shows the member name as <code>-</code>, which is normal for local accounts. The member SID <code>…-1001</code> matches the <code>targetSid</code> of the 4720 event, so the account added to Administrators is <code>svc-backup</code>.</p></li>
+            <li><span class="findings-num">02</span><strong>One actor, one session.</strong><p>Every action in this scenario, from both attempts through cleanup, came from the built-in Administrator account in session <code>0x3F339</code>. Scenario 1 ran in the same session.</p></li>
+            <li><span class="findings-num">03</span><strong>Creation and privilege grant came in quick succession.</strong><p>Granting admin rights to a new account within seconds is a common persistence pattern. The <code>svc-</code> prefix also resembles a service account, which attackers use to blend in.</p></li>
+            <li><span class="findings-num">04</span><strong>The account kept the “Password Not Required” flag.</strong><p>Event 4720 shows <code>newUacValue 0x15</code>. After the password was set and the account enabled, <code>Get-LocalUser</code> still reported <code>PasswordRequired = False</code>. The account does have a password, but the flag allows a blank password to be set later, and accounts carrying it are a common hardening finding. A control test on the same host showed the flag comes from the creation method: an account created with <code>net user &lt;name&gt; &lt;password&gt; /add</code> reported <code>PasswordRequired = True</code>. In a real environment, find them with <code>Get-LocalUser | Where-Object { -not $_.PasswordRequired }</code> and fix with <code>net user &lt;name&gt; /passwordreq:yes</code>.</p></li>
+            <li><span class="findings-num">05</span><strong>The RID gap is explained by the logs.</strong><p>The first manually created account normally receives RID 1000; <code>svc-backup</code> received 1001. The endpoint log shows 4720, 4722, and 4726 for <code>…-1000</code> within the same second: <code>New-LocalUser</code> created the account, then rolled it back when the password was rejected, which matches the complexity error I got. The Wazuh counter agrees: rule 60109 shows <code>firedtimes</code> 3 and 4 on records 1051 and 1052, so it had already fired twice (records 1045 and 1046). In a real investigation, an account created and deleted within one second could also be an attacker cleaning up; here the event sequence corroborates the command error.</p></li>
+            <li><span class="findings-num">06</span><strong>The context matches the plan.</strong><p>Time, account name, and method match the test script I ran at 22:47–22:48.</p></li>
+          </ol>
+        </div>
+
+        <div class="split split--480">
+          <div class="panel mitre">
+            <h3 class="h3">MITRE ATT&amp;CK</h3>
+            <div class="mitre-item">
+              <div class="mitre-top"><span class="mitre-event">Event 4720</span><span class="mitre-status">reclassified</span></div>
+              <p class="mitre-was">Wazuh built-in: <s>T1098 Account Manipulation</s>, too generic for account creation</p>
+              <p class="mitre-tech"><strong>T1136.001 Create Account: Local Account</strong> <span>· Persistence</span></p>
+            </div>
+            <div class="mitre-item">
+              <div class="mitre-top"><span class="mitre-event">Event 4732</span><span class="mitre-status">reclassified</span></div>
+              <p class="mitre-was">Wazuh built-in: <s>T1484 Domain Policy Modification</s>, does not fit, since no domain or policy was changed</p>
+              <p class="mitre-tech"><strong>T1098.007 Account Manipulation: Additional Local or Domain Groups</strong> <span>· Persistence, Privilege Escalation</span></p>
+            </div>
+            <p class="mitre-note">Rule 60111 (4726) is mapped by Wazuh to T1098 / T1531. I did not map it, because this deletion was my own cleanup, not attacker activity.</p>
+          </div>
+          <div class="panel escalate">
+            <h3 class="h3">In a real incident, escalate if</h3>
+            <ul class="escalate-list">
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Session <code>0x3F339</code> or the subject account cannot be attributed to an authorized administrator.</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>No change ticket or request covers the account creation.</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>The new account logs on (4624 with <code>targetUserName = svc-backup</code>), especially remotely (logon type 3 or 10).</span></li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>The creating process (Sysmon Event ID 1, same <code>LogonId</code>) is unexpected, for example <code>net.exe</code> spawned by an Office application or a web server process.</span></li>
+            </ul>
+            <div class="escalate-foot">
+              <p><strong>Response:</strong> authorized test. Cleanup: <code>svc-backup</code> removed with <code>Remove-LocalUser</code> at 23:15:59 (Event ID 4726, record 1083, Wazuh rule 60111).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" id="open-item">
+          <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <div>
+            <p><mark>Open item</mark></p>
+            <p>Rule 60111 on the cleanup event shows <code>firedtimes: 1</code>. If the counter is cumulative, as it is for 60109, the rollback deletion at 22:47:43 (record 1049) may not have produced a 60111 alert. To check: filter <code>data.win.system.eventID:4726</code> in Wazuh and confirm whether both deletions were alerted.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="next">
+      <div class="container">
+        <div class="section-head">
+          <p class="prompt"><span class="dollar">$</span> cat todo.md</p>
+          <h2 class="section-title">Next steps</h2>
+        </div>
+        <ul class="panel todo">
+          <li><span class="todo-text">Write a custom Wazuh correlation rule.</span><span class="todo-status">planned</span></li>
+          <li><span class="todo-text">Turn one scenario into a full incident report.</span><span class="todo-status">planned</span></li>
+          <li><span class="todo-text">Publish the lab configuration and notes in a GitHub repository.</span><span class="todo-status">planned</span></li>
+        </ul>
+        <div>
+          <a class="btn btn--ghost" href="index.html#projects"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Back to portfolio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
     <div class="container">
-      <h2>Scenario 1: Repeated failed logons</h2>
-
-      <div class="table-wrap">
-        <table>
-          <tbody>
-            <tr><td><strong>Host</strong></td><td>WIN-LAB01 (Wazuh agent 001)</td></tr>
-            <tr><td><strong>Alerts</strong></td><td><strong>60204</strong> Multiple Windows Logon Failures (level 10) · <strong>60122</strong> Logon Failure - Unknown user or bad password (level 5)</td></tr>
-            <tr><td><strong>Source event</strong></td><td>Windows Security Event ID 4625</td></tr>
-            <tr><td><strong>Verdict</strong></td><td class="verdict">Benign true positive: authorized lab simulation</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Timeline</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Time</th><th>Event</th></tr></thead>
-          <tbody>
-            <tr><td>22:38:12</td><td>First failed logon for <code>labtest</code> (event record 1026)</td></tr>
-            <tr><td>22:38:26</td><td>8th failed logon (record 1033): rule <strong>60204</strong> fires (frequency threshold = 8)</td></tr>
-            <tr><td>22:38:27</td><td>Alert 60204 indexed by Wazuh (about 1 s ingestion delay)</td></tr>
-            <tr><td>22:38:30</td><td>Last failed logon (record 1035)</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>10 attempts in total, about 2 seconds apart. Individual failures fired rule 60122; the 8th was escalated to 60204 instead.</p>
-
-      <figure>
-        <a href="assets/wazuh-lab/s1-alerts.png" target="_blank" rel="noopener"><img src="assets/wazuh-lab/s1-alerts.png" alt="Wazuh Threat Hunting view filtered on rule.id 60122 or 60204, showing 10 hits from WIN-LAB01: nine 60122 alerts and one 60204 alert" loading="lazy"></a>
-        <figcaption>Wazuh alert list filtered on <code>rule.id:60122 or rule.id:60204</code>: 10 hits, with 60204 (level 10) in place of the 8th 60122.</figcaption>
-      </figure>
-
-      <h3>Key evidence</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Field</th><th>Value</th><th>Meaning</th></tr></thead>
-          <tbody>
-            <tr><td><code>targetUserName</code></td><td><code>labtest</code></td><td>Account targeted</td></tr>
-            <tr><td><code>subStatus</code></td><td><code>0xC0000064</code></td><td>Username does not exist</td></tr>
-            <tr><td><code>targetUserSid</code></td><td><code>S-1-0-0</code></td><td>NULL SID, consistent with a non-existent account</td></tr>
-            <tr><td><code>logonType</code></td><td><code>2</code></td><td>Interactive logon</td></tr>
-            <tr><td><code>logonProcessName</code></td><td><code>seclogo</code></td><td>Secondary Logon service (RunAs / <code>Start-Process -Credential</code>)</td></tr>
-            <tr><td><code>ipAddress</code></td><td><code>::1</code></td><td>Local origin, not network</td></tr>
-            <tr><td><code>subjectUserName</code></td><td><code>Administrator</code> (RID 500)</td><td>Account that requested the logons</td></tr>
-            <tr><td><code>subjectLogonId</code></td><td><code>0x3F339</code></td><td>Same session for all 10 attempts</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Analysis</h3>
-      <p>Between 22:38:12 and 22:38:30, 10 failed logon attempts were made against the account <code>labtest</code> on WIN-LAB01. The account does not exist on the host (<code>subStatus 0xC0000064</code>). The attempts were made locally (<code>logonType 2</code>, <code>ipAddress ::1</code>) from the Administrator session <code>0x3F339</code>. The alerts match activity that actually occurred, and the time and method match the test script I ran, so the verdict is benign true positive.</p>
-
-      <figure>
-        <a href="assets/wazuh-lab/s1-endpoint.png" target="_blank" rel="noopener"><img src="assets/wazuh-lab/s1-endpoint.png" alt="PowerShell on WIN-LAB01 running a loop of 10 Start-Process attempts with labtest credentials, followed by Get-WinEvent counting 10 Event ID 4625 entries" loading="lazy"></a>
-        <figcaption>The test script on WIN-LAB01, and the cross-check on the endpoint: <code>Get-WinEvent</code> counts 10 Event ID 4625 entries, matching the 10 alerts in Wazuh.</figcaption>
-      </figure>
-
-      <h3>MITRE ATT&amp;CK</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Technique</th><th>Notes</th></tr></thead>
-          <tbody>
-            <tr><td><strong>T1110 Brute Force</strong> (Credential Access)</td><td>Matches Wazuh's built-in mapping for 60204</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Wazuh's built-in mapping for 60122 is T1531 Account Access Removal (Impact). That does not fit this event, since a failed logon does not remove anyone's access, so I reclassified it to T1110.</p>
-
-      <h3>In a real incident, escalate if</h3>
-      <ul>
-        <li>Session <code>0x3F339</code> cannot be attributed to an authorized user or task.</li>
-        <li>The source is remote (logon type 3 or 10 with an external <code>ipAddress</code>).</li>
-        <li>Failures target existing accounts (<code>subStatus 0xC000006A</code>, wrong password).</li>
-        <li>A successful logon (4624) for the targeted account follows the failures.</li>
-      </ul>
-      <p><strong>Next pivots:</strong> Sysmon Event ID 1 filtered by <code>LogonId 0x3F339</code> to identify the process that generated the attempts; 4624 and 4740 (lockout) for the targeted account.</p>
-      <p><strong>Response:</strong> none required (authorized test). No accounts were created, so no cleanup was needed.</p>
-    </div>
-  </section>
-
-  <section id="scenario-2">
-    <div class="container">
-      <h2>Scenario 2: New local account added to Administrators</h2>
-
-      <div class="table-wrap">
-        <table>
-          <tbody>
-            <tr><td><strong>Host</strong></td><td>WIN-LAB01 (Wazuh agent 001)</td></tr>
-            <tr><td><strong>Alerts</strong></td><td><strong>60154</strong> Administrators Group Changed (level 12) · <strong>60109</strong> User account enabled or created (level 8, fired for 4720 and 4722) · <strong>60111</strong> User account disabled or deleted (level 8, cleanup)</td></tr>
-            <tr><td><strong>Source events</strong></td><td>Windows Security Event IDs 4720, 4722, 4732, 4726</td></tr>
-            <tr><td><strong>Verdict</strong></td><td class="verdict">Benign true positive: authorized lab simulation</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Timeline</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Time</th><th>Event ID</th><th>Record</th><th>Event</th></tr></thead>
-          <tbody>
-            <tr><td>22:47:43</td><td>4720</td><td>1045</td><td>First attempt: <code>svc-backup</code> created with SID <code>…-1000</code></td></tr>
-            <tr><td>22:47:43</td><td>4722</td><td>1046</td><td><code>…-1000</code> enabled</td></tr>
-            <tr><td>22:47:43</td><td>4726</td><td>1049</td><td><code>…-1000</code> deleted in the same second: automatic rollback after the password was rejected for complexity</td></tr>
-            <tr><td>22:48:17.692</td><td>4720</td><td>1051</td><td>Second attempt: <code>svc-backup</code> created with SID <code>…-1001</code></td></tr>
-            <tr><td>22:48:17.693</td><td>4722</td><td>1052</td><td><code>…-1001</code> enabled</td></tr>
-            <tr><td>22:48:29.003</td><td>4732</td><td>1057</td><td><code>…-1001</code> added to <strong>Administrators</strong> (<code>S-1-5-32-544</code>): rule <strong>60154</strong></td></tr>
-            <tr><td>23:15:59.907</td><td>4726</td><td>1083</td><td><code>svc-backup</code> (<code>…-1001</code>) deleted during cleanup: rule <strong>60111</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>The account went from creation to local admin in about <strong>11 seconds</strong>.</p>
-
-      <figure>
-        <a href="assets/wazuh-lab/s2-alerts.png" target="_blank" rel="noopener"><img src="assets/wazuh-lab/s2-alerts.png" alt="Wazuh Threat Hunting view filtered on rule.id 60109 or 60154, showing one 60154 Administrators Group Changed alert at level 12 and four 60109 alerts at level 8" loading="lazy"></a>
-        <figcaption>Wazuh alert list filtered on <code>rule.id:60109 or rule.id:60154</code>: four 60109 alerts (two per creation attempt) and the level 12 alert 60154.</figcaption>
-      </figure>
-
-      <h3>Key evidence</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Field</th><th>Value</th><th>Meaning</th></tr></thead>
-          <tbody>
-            <tr><td><code>targetUserName</code> (4720)</td><td><code>svc-backup</code></td><td>New account</td></tr>
-            <tr><td><code>targetSid</code> (4720, 4722, 4726)</td><td><code>S-1-5-21-…-1001</code></td><td>SID of the account under investigation</td></tr>
-            <tr><td><code>targetSid</code> (4732)</td><td><code>S-1-5-32-544</code></td><td>Built-in Administrators group</td></tr>
-            <tr><td><code>memberSid</code> (4732)</td><td><code>S-1-5-21-…-1001</code></td><td>Same SID as the new account</td></tr>
-            <tr><td><code>subjectUserName</code></td><td><code>Administrator</code> (RID 500)</td><td>Account that performed every action</td></tr>
-            <tr><td><code>subjectLogonId</code></td><td><code>0x3F339</code></td><td>Same session for 4720, 4722, 4732, 4726, and Scenario 1</td></tr>
-            <tr><td><code>newUacValue</code> (4720)</td><td><code>0x15</code></td><td>Disabled + Password Not Required + Normal Account at creation</td></tr>
-            <tr><td><code>PasswordRequired</code> (endpoint)</td><td><code>False</code></td><td>The flag was still set after the account was enabled</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Analysis</h3>
-      <ol>
-        <li><strong>The member was identified by SID, not name.</strong> Event 4732 shows the member name as <code>-</code>, which is normal for local accounts. The member SID <code>…-1001</code> matches the <code>targetSid</code> of the 4720 event, so the account added to Administrators is <code>svc-backup</code>.</li>
-        <li><strong>One actor, one session.</strong> Every action in this scenario, from both attempts through cleanup, came from the built-in Administrator account in session <code>0x3F339</code>. Scenario 1 ran in the same session.</li>
-        <li><strong>Creation and privilege grant came in quick succession.</strong> Granting admin rights to a new account within seconds is a common persistence pattern. The <code>svc-</code> prefix also resembles a service account, which attackers use to blend in.</li>
-        <li><strong>The account kept the "Password Not Required" flag.</strong> Event 4720 shows <code>newUacValue 0x15</code>. After the password was set and the account enabled, <code>Get-LocalUser</code> still reported <code>PasswordRequired = False</code>. The account does have a password, but the flag allows a blank password to be set later, and accounts carrying it are a common hardening finding. A control test on the same host showed the flag comes from the creation method: an account created with <code>net user &lt;name&gt; &lt;password&gt; /add</code> reported <code>PasswordRequired = True</code>. In a real environment, find them with <code>Get-LocalUser | Where-Object { -not $_.PasswordRequired }</code> and fix with <code>net user &lt;name&gt; /passwordreq:yes</code>.</li>
-        <li><strong>The RID gap is explained by the logs.</strong> The first manually created account normally receives RID 1000; <code>svc-backup</code> received 1001. The endpoint log shows 4720, 4722, and 4726 for <code>…-1000</code> within the same second: <code>New-LocalUser</code> created the account, then rolled it back when the password was rejected, which matches the complexity error I got. The Wazuh counter agrees: rule 60109 shows <code>firedtimes</code> 3 and 4 on records 1051 and 1052, so it had already fired twice (records 1045 and 1046). In a real investigation, an account created and deleted within one second could also be an attacker cleaning up; here the event sequence corroborates the command error.</li>
-        <li><strong>The context matches the plan.</strong> Time, account name, and method match the test script I ran at 22:47–22:48.</li>
-      </ol>
-
-      <figure>
-        <a href="assets/wazuh-lab/s2-localuser.png" target="_blank" rel="noopener"><img src="assets/wazuh-lab/s2-localuser.png" alt="PowerShell output of Get-LocalUser for svc-backup showing Enabled True and PasswordRequired False" loading="lazy"></a>
-        <figcaption><code>Get-LocalUser</code> on the endpoint: <code>svc-backup</code> is enabled with <code>PasswordRequired = False</code>.</figcaption>
-      </figure>
-
-      <figure>
-        <a href="assets/wazuh-lab/s2-endpoint.png" target="_blank" rel="noopener"><img src="assets/wazuh-lab/s2-endpoint.png" alt="PowerShell Get-WinEvent output listing Event IDs 4720, 4722 and 4726 for svc-backup with record IDs 1045, 1046, 1049, 1051 and 1052 and SIDs ending in 1000 and 1001" loading="lazy"></a>
-        <figcaption>Cross-check on the endpoint: events 4720, 4722, and 4726 for SID <code>…-1000</code> within one second (the rolled-back first attempt), then 4720 and 4722 for <code>…-1001</code>.</figcaption>
-      </figure>
-
-      <h3>MITRE ATT&amp;CK</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Event</th><th>Technique</th><th>Wazuh built-in mapping</th></tr></thead>
-          <tbody>
-            <tr><td>4720</td><td><strong>T1136.001 Create Account: Local Account</strong> (Persistence)</td><td>T1098 Account Manipulation: too generic for account creation</td></tr>
-            <tr><td>4732</td><td><strong>T1098.007 Account Manipulation: Additional Local or Domain Groups</strong> (Persistence, Privilege Escalation)</td><td>T1484 Domain Policy Modification: does not fit, since no domain or policy was changed</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Rule 60111 (4726) is mapped by Wazuh to T1098 / T1531. I did not map it, because this deletion was my own cleanup, not attacker activity.</p>
-
-      <h3>In a real incident, escalate if</h3>
-      <ul>
-        <li>Session <code>0x3F339</code> or the subject account cannot be attributed to an authorized administrator.</li>
-        <li>No change ticket or request covers the account creation.</li>
-        <li>The new account logs on (4624 with <code>targetUserName = svc-backup</code>), especially remotely (logon type 3 or 10).</li>
-        <li>The creating process (Sysmon Event ID 1, same <code>LogonId</code>) is unexpected, for example <code>net.exe</code> spawned by an Office application or a web server process.</li>
-      </ul>
-      <p><strong>Response:</strong> authorized test. Cleanup: <code>svc-backup</code> removed with <code>Remove-LocalUser</code> at 23:15:59 (Event ID 4726, record 1083, Wazuh rule 60111).</p>
-
-      <div class="callout">
-        <p><strong>Open item.</strong> Rule 60111 on the cleanup event shows <code>firedtimes: 1</code>. If the counter is cumulative, as it is for 60109, the rollback deletion at 22:47:43 (record 1049) may not have produced a 60111 alert. To check: filter <code>data.win.system.eventID:4726</code> in Wazuh and confirm whether both deletions were alerted.</p>
+      <div class="footer-inner">
+        <span>© <span data-year>2026</span> Wilbert Giovanni Archie</span>
+        <span>webe.my.id/wazuh-lab</span>
       </div>
     </div>
-  </section>
-
-  <section id="next">
-    <div class="container">
-      <h2>Next steps</h2>
-      <ul>
-        <li>Write a custom Wazuh correlation rule.</li>
-        <li>Turn one scenario into a full incident report.</li>
-        <li>Publish the lab configuration and notes in a GitHub repository.</li>
-      </ul>
-      <p><a href="index.html#projects">← Back to portfolio</a></p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="container">© <span id="year"></span> Wilbert Giovanni Archie</div>
   </footer>
 
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged screenshot">
+    <figure>
+      <img alt="">
+      <figcaption>
+        <span data-lightbox-caption></span>
+        <button class="btn btn--ghost btn--sm" type="button" data-close-lightbox>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          Close
+        </button>
+      </figcaption>
+    </figure>
+  </dialog>
 </body>
 </html>
