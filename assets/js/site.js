@@ -1,6 +1,7 @@
 /* Shared behaviour for every page: footer year, toast, copy,
    mobile menu, command menu (Ctrl/Cmd + K), letter shortcuts,
-   and highlighting the nav link of the section in view. */
+   the image lightbox, and highlighting the nav link of the
+   section in view. */
 (() => {
   'use strict';
 
@@ -196,5 +197,32 @@
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     linkFor.forEach((link, section) => observer.observe(section));
+  }
+
+  /* Lightbox for images marked data-lightbox; without JS the links open the image */
+  const lightbox = document.getElementById('lightbox');
+  if (lightbox && typeof lightbox.showModal === 'function') {
+    const img = lightbox.querySelector('img');
+    const caption = lightbox.querySelector('[data-lightbox-caption]');
+
+    document.querySelectorAll('[data-lightbox]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        const thumb = link.querySelector('img');
+        img.src = link.getAttribute('href');
+        img.alt = thumb ? thumb.alt : '';
+        caption.textContent = link.dataset.caption || '';
+        lightbox.showModal();
+      });
+    });
+
+    lightbox.querySelectorAll('[data-close-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => lightbox.close());
+    });
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener('close', () => img.removeAttribute('src'));
   }
 })();

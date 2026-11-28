@@ -638,18 +638,16 @@ mark {
 .card .bullets li { grid-template-columns: 14px minmax(0, 1fr); font-size: 15px; }
 .card-foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 
-.card--wide {
-  flex-direction: row; flex-wrap: wrap; align-items: center;
-  gap: 16px 40px;
-  padding: 24px 28px;
-  background-image: radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 65%);
+/* Project card with a diagram beside the text (Klinik Sehat ERD) */
+.card--erd {
+  flex-direction: row; flex-wrap: wrap; align-items: stretch;
+  gap: 24px 40px;
+  background-image: radial-gradient(560px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 65%);
 }
-.card-wide-head { flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 16px; }
-.card-wide-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.card-wide-head .card-meta { text-align: left; }
-.card--wide .card-title { font-size: 19px; }
-.card--wide .card-desc { flex: 1 1 340px; min-width: 0; }
-.card--wide .tags { flex: 0 1 auto; }
+.card-erd-body { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.card-erd-shot { flex: 0 1 340px; min-width: 0; }
+.card-erd-shot .shot-link { padding: 12px; }
+.card-erd-shot .shot-link img { height: 300px; object-fit: contain; }
 
 /* ---------- Home: skills ---------- */
 
@@ -1308,7 +1306,6 @@ button.skill[aria-pressed="true"] { border-color: var(--accent); background: var
   .stats dd { font-size: 28px; }
 
   .card { padding: 22px; }
-  .card--wide { padding: 22px; }
   .skill-group { padding: 22px; }
   .grep { padding: 16px 22px; }
   .terminal { padding: 22px; }

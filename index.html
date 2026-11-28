@@ -267,21 +267,32 @@
           </article>
         </div>
 
-        <article class="card card--wide" data-spotlight>
-          <div class="card-wide-head">
-            <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
-            <div>
-              <span class="card-meta">Team course project · Database Technology</span>
-              <h3 class="card-title">Klinik Sehat — Normalized Database Design</h3>
+        <article class="card card--erd" data-spotlight>
+          <div class="card-erd-body">
+            <div class="card-top">
+              <span class="tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
+              <span class="card-meta">Team course project (7 members) · Database Technology</span>
+            </div>
+            <h3 class="card-title">Klinik Sehat — Normalized Database Design</h3>
+            <p class="card-desc">Normalized a clinic's single visit-log sheet from UNF to 3NF and implemented it as a 7-table MySQL database with an ERD and sample data.</p>
+            <p class="card-desc">My part: led the project and designed the database end to end, from functional dependencies and normalization to the ERD design, schema, sample data, and report.</p>
+            <div class="card-foot">
+              <ul class="tags" aria-label="Tools and topics">
+                <li>MySQL</li>
+                <li>3NF</li>
+                <li>ERD</li>
+                <li>Data Modeling</li>
+              </ul>
+              <a class="link-accent" href="https://github.com/wilborgg/klinik-sehat-database" target="_blank" rel="noopener noreferrer">Source code on GitHub <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </div>
-          <p class="card-desc">Designed a clinic database normalized to 3NF, with a full MySQL schema, ERD, and documentation.</p>
-          <ul class="tags" aria-label="Tools and topics">
-            <li>MySQL</li>
-            <li>3NF</li>
-            <li>ERD</li>
-            <li>Data Modeling</li>
-          </ul>
+          <figure class="shot card-erd-shot">
+            <a class="shot-link" href="assets/klinik-sehat/erd.png" target="_blank" rel="noopener" data-lightbox data-caption="Klinik Sehat · Crow's Foot ERD, 7 tables">
+              <img src="assets/klinik-sehat/erd.png" width="661" height="792" loading="lazy" alt="Crow's Foot ERD of the Klinik Sehat database: POLI, DOKTER, PASIEN, DIAGNOSA, KUNJUNGAN, RESEP and OBAT tables with their primary and foreign keys">
+              <span class="shot-badge" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>Enlarge</span>
+            </a>
+            <figcaption>Crow's Foot ERD: 7 tables, with RESEP linking visits and medicines.</figcaption>
+          </figure>
         </article>
       </div>
     </section>
@@ -473,6 +484,19 @@
       <p class="cmdk-empty" hidden>No commands match. Try “projects” or “email”.</p>
     </div>
     <div class="cmdk-foot" aria-hidden="true"><span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+    <figure>
+      <img alt="">
+      <figcaption>
+        <span data-lightbox-caption></span>
+        <button class="btn btn--ghost btn--sm" type="button" data-close-lightbox>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          Close
+        </button>
+      </figcaption>
+    </figure>
   </dialog>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>

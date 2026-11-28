@@ -1,5 +1,5 @@
-/* Wazuh lab case study: failed-logon attempts, evidence explorers
-   and the screenshot lightbox. */
+/* Wazuh lab case study: failed-logon attempts and evidence explorers.
+   The screenshot lightbox lives in site.js. */
 (() => {
   'use strict';
 
@@ -54,31 +54,4 @@
       if (canHover) row.addEventListener('mouseenter', () => select(row, index));
     });
   });
-
-  /* Lightbox for screenshots; without JS the links open the image */
-  const lightbox = document.getElementById('lightbox');
-  if (lightbox && typeof lightbox.showModal === 'function') {
-    const img = lightbox.querySelector('img');
-    const caption = lightbox.querySelector('[data-lightbox-caption]');
-
-    document.querySelectorAll('[data-lightbox]').forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        const thumb = link.querySelector('img');
-        img.src = link.getAttribute('href');
-        img.alt = thumb ? thumb.alt : '';
-        caption.textContent = link.dataset.caption || '';
-        lightbox.showModal();
-      });
-    });
-
-    lightbox.querySelectorAll('[data-close-lightbox]').forEach((btn) => {
-      btn.addEventListener('click', () => lightbox.close());
-    });
-    lightbox.addEventListener('click', (event) => {
-      if (event.target === lightbox) lightbox.close();
-    });
-    lightbox.addEventListener('close', () => img.removeAttribute('src'));
-  }
 })();
